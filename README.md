@@ -5,6 +5,7 @@
 - الصف الثالث: https://falkalil.github.io/science-s2/grade3-s2/
 - الصف الرابع: https://falkalil.github.io/science-s2/grade4-s2/
 - الصف الخامس: https://falkalil.github.io/science-s2/grade5-s2/
+- الصف السادس: https://falkalil.github.io/science-s2/grade6-s2/
 
 تطبيقات أندرويد والنسخ غير المتصلة في الفرع `downloads`.
 
