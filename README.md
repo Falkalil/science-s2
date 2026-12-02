@@ -1,0 +1,9 @@
+# كتب العلوم التفاعلية – الجزء الثاني
+
+- الصف الأول: https://falkalil.github.io/science-s2/grade1-s2/
+- الصف الثاني: https://falkalil.github.io/science-s2/grade2-s2/
+- الصف الثالث: https://falkalil.github.io/science-s2/grade3-s2/
+
+تطبيقات أندرويد والنسخ غير المتصلة في الفرع `downloads`.
+
+تصميم: أ. فهد الشيخي
