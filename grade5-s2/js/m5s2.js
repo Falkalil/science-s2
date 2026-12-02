@@ -50,7 +50,7 @@ export function atmLayersModel(api) {
     const k = L.findIndex(l => alt >= l[3] && alt < l[4]); setTxt(st, 'المنطادُ في طبقة: ' + (L[Math.max(0, k)][1]) + ' — كلّما ارتفعْنا قلَّ الضغطُ الجوّي');
   }
   apply();
-  parts.push({ id: 'col', name: 'عمود الهواء فوق المنطاد', info: 'الضغطُ الجوّيُّ وزنُ الهواءِ فوقَنا؛ وكلّما ارتفعْنا قصرَ عمودُ الهواءِ فقلَّ الضغط.', objs: [col], at: anchor(root, [-W / 2 - .35, 5.5, 0]) });
+  parts.push({ id: 'col', name: 'عمود الهواء فوق المنطاد', info: 'الضغطُ الجوّيُّ وزنُ الهواءِ فوقَنا؛ وكلّما ارتفعْنا قصرَ عمودُ الهواءِ فقلَّ الضغط.', objs: [col], at: anchor(root, [-W / 2 + 1.2, 6.4, 0]) });
   return {
     root, parts,
     update(dt) { t += dt; env.rotation.y += dt * .3; },
@@ -115,7 +115,7 @@ export function atomModel(api) {
   // جزيء O2
   [-0.55, .55].forEach(x => { const o = mesh(new THREE.SphereGeometry(.7, 32, 24), mat('#e0402a', { roughness: .3 }), [x, 0, 0]); mol.add(o); });
   label(mol, 'O₂ : جزيءُ الأكسجين = ذرّتا أكسجين', [0, 1.3, 0], .28, '#7a1a10');
-  const st = label(root, '', [0, 3.3, 0], .26);
+  const st = label(root, '', [0, -2.3, .6], .22);
   build();
   function apply() { nucleus.visible = shells.visible = show === 0; mol.visible = show === 1; if (show === 1) setTxt(st, 'الجزيءُ يتكوّنُ من اتحادِ ذرّتينِ أو أكثر'); else build(); }
   const parts = [

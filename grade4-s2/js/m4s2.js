@@ -52,8 +52,8 @@ export function mohsModel(api) {
     return { m, g, sp };
   });
   // سهم القساوة
-  label(root, 'تزدادُ القساوةُ من ١ إلى ١٠', [0, .25, 2.05], .24, '#8a2a10');
-  const st = label(root, 'اخترْ معدنينِ لتجربةِ الخدش', [0, 2.2, 0], .3);
+  label(root, 'تزدادُ القساوةُ من ١ إلى ١٠', [0, 2.05, -1.8], .24, '#8a2a10');
+  const st = label(root, 'اخترْ معدنينِ لتجربةِ الخدش', [0, 2.5, -1.8], .3);
   const mark = mesh(new THREE.BoxGeometry(.32, .015, .05), mat('#ffffff', { roughness: 1 }), [0, 0, 0]); mark.visible = false; root.add(mark);
   function sel(k) {
     if (a < 0 || (a >= 0 && b >= 0)) { a = k; b = -1; } else if (k !== a) b = k;
@@ -64,7 +64,7 @@ export function mohsModel(api) {
     setTxt(st, S[hi].m[1] + ' (' + AR(S[hi].m[2]) + ') يخدشُ ' + S[lo].m[1] + ' (' + AR(S[lo].m[2]) + ')');
     api.toast('المعدنُ الأعلى رقمًا على المقياسِ يخدشُ المعدنَ الأقلَّ رقمًا، ولا يحدثُ العكس.');
   }
-  const parts = S.map((s, i) => ({ id: s.m[0], name: s.m[1], info: 'القساوة: ' + AR(s.m[2]) + ' من ١٠. ' + s.m[8] + ' البريق: ' + s.m[7] + '. المخدش: ' + s.m[6] + '.', objs: [s.sp], at: anchor(s.g, [0, 1.3, 0]), onPick: () => sel(i) }));
+  const parts = S.map((s, i) => ({ id: s.m[0], name: s.m[1], info: 'القساوة: ' + AR(s.m[2]) + ' من ١٠. ' + s.m[8] + ' البريق: ' + s.m[7] + '. المخدش: ' + s.m[6] + '.', objs: [s.sp], at: anchor(s.g, i < 5 ? [0, -.05, 1.55] : [0, 1.25, 0]), onPick: () => sel(i) }));
   return {
     root, parts,
     update(dt) { t += dt; S.forEach((s, i) => { s.sp.rotation.y += dt * (i === a || i === b ? 1.4 : .3); }); if (mark.visible) { scratch = Math.min(1, scratch + dt); mark.scale.x = scratch; } },
@@ -123,14 +123,16 @@ export function rocktypesModel(api) {
     { id: 'magma', name: 'الماجما', info: 'صخورٌ منصهرةٌ في باطنِ الأرض. إذا بردتْ ببطءٍ في الأعماقِ تكوّنتْ حبيباتٌ كبيرةٌ ونسيجٌ خشن (مثلُ الجرانيت).', objs: [magma, pipe], at: anchor(base, [-2.4, -1.2, 1.2]) },
     { id: 'lava', name: 'اللابة', info: 'الماجما عندما تخرجُ إلى سطحِ الأرضِ وتفقدُ الغازاتِ الموجودةَ فيها. تبردُ بسرعةٍ فيتكوّنُ نسيجٌ ناعم.', objs: [lava], at: anchor(base, [-1.3, 1.4, 1]) },
     { id: 'granite', name: 'الجرانيت (ناري)', info: 'يتكوّنُ في الأعماقِ بتبريدٍ بطيء؛ حبيباتُ معادنِه كبيرةٌ ونسيجُه خشن.', objs: [granite], at: anchor(root, [-4.3, 1, 1]) },
-    { id: 'basalt', name: 'البازلت (ناري)', info: 'يتكوّنُ بسرعةٍ من تبريدِ اللابةِ المتدفّقةِ عبرَ فوّهةِ البركان؛ نسيجُه ناعم.', objs: [basalt], at: anchor(root, [-.4, .95, 1.2]) },
+    { id: 'basalt', name: 'البازلت (ناري)', info: 'يتكوّنُ بسرعةٍ من تبريدِ اللابةِ المتدفّقةِ عبرَ فوّهةِ البركان؛ نسيجُه ناعم.', objs: [basalt], at: anchor(root, [-.7, 1.3, 1.2]) },
     { id: 'pumice', name: 'الخفاف (ناري)', info: 'صخرٌ ناريٌّ يتكوّنُ بسرعة، فيه فراغاتٌ كثيرةٌ من فقاعاتِ الغاز، لذا يطفو على الماء.', objs: [pumice], at: anchor(root, [.6, .9, 1.2]) },
     { id: 'layers', name: 'طبقات الرواسب', info: 'قطعٌ صغيرةٌ من فتاتِ الصخورِ والمعادنِ وبقايا النباتاتِ والأصدافِ تتجمّعُ طبقةً فوقَ طبقةٍ ثم تتلاصقُ فتكوّنُ الصخورَ الرسوبيّة.', objs: layers, at: anchor(sed, [0, 1.1, 0]) },
-    { id: 'sandstone', name: 'الحجر الرملي (رسوبي)', info: 'يحتوي على معادنِ الكوارتزِ والفلسبار، وغالبًا ما يُستعملُ في البناء.', objs: [sandstone], at: anchor(root, [4.3, .8, 1.3]) },
-    { id: 'limestone', name: 'الحجر الجيري (رسوبي)', info: 'صخرٌ رسوبيٌّ يُستخدَمُ في صناعةِ الطباشيرِ والأسمنت، ويتحوّلُ بالحرارةِ والضغطِ إلى رخام.', objs: [limestone], at: anchor(root, [3.4, .8, 1.35]) },
+    { id: 'sandstone', name: 'الحجر الرملي (رسوبي)', info: 'يحتوي على معادنِ الكوارتزِ والفلسبار، وغالبًا ما يُستعملُ في البناء.', objs: [sandstone], at: anchor(root, [4.5, 1.3, 1.3]) },
+    { id: 'limestone', name: 'الحجر الجيري (رسوبي)', info: 'صخرٌ رسوبيٌّ يُستخدَمُ في صناعةِ الطباشيرِ والأسمنت، ويتحوّلُ بالحرارةِ والضغطِ إلى رخام.', objs: [limestone], at: anchor(root, [3.2, .4, 1.45]) },
     { id: 'meta', name: 'الصخر المتحول', info: 'عندما تتعرّضُ الصخورُ لضغطٍ وحرارةٍ مرتفعينِ جدًّا تحتَ سطحِ الأرضِ تتغيّرُ وتنتجُ صخورٌ جديدةٌ لها خصائصُ مختلفة.', objs: [before, press], at: anchor(meta, [0, 1.5, .6]) }
   ];
   apply();
+  const vis = o => { for (let x = o; x; x = x.parent) if (!x.visible) return false; return true; };
+  parts.forEach(p => { if (!p.hidden && p.objs.length) p.hidden = () => !p.objs.some(vis); });
   return {
     root, get parts() { return mode === 3 ? parts : parts.filter(p => p.id !== 'meta'); },
     update(dt) { t += dt; flow.update(dt); magma.material.emissiveIntensity = 1 + Math.sin(t * 3) * .25; grains.children.forEach((g, i) => { g.position.y -= dt * (.4 + (i % 5) * .08); if (g.position.y < .8) g.position.y = 1 + Math.random() * 2; });
