@@ -216,15 +216,18 @@ export function emagnetModel(api) {
     field.visible = mode === 0 && on; field.scale.setScalar(.8 + strength() * .18); field.children.forEach(c => c.material.opacity = .25 + strength() * .1);
     if (mode === 0) setTxt(st, !on ? 'التيّارُ مفصول: لا مجالَ مغناطيسيًّا فتسقطُ المشابك' : 'مغناطيسٌ كهربائيّ — اللفّات: ' + (turns === 1 ? 'قليلة' : 'كثيرة') + '، البطاريّات: ' + AR(cells) + ' ← يجذبُ ' + AR(Math.min(14, strength() * 3)) + ' مشابك');
     else setTxt(st, mode === 1 ? 'المحرّك: طاقةٌ كهربائيّة ← طاقةٌ حركيّة (يدورُ الملفّ)' : 'المولّد: أدرِ الملفَّ بينَ القطبين ← طاقةٌ كهربائيّة (يضيءُ المصباح)');
+    api.refreshParts && api.refreshParts();
   }
   apply();
   const parts = [
     { id: 'coil', name: 'الملف السلكي', info: 'سلكٌ ملفوفٌ يمرُّ فيه تيّارٌ فينشأُ حولَه مجالٌ مغناطيسي؛ وكلّما زادتِ اللفّاتُ زادتْ قوّتُه.', objs: coil.children, at: anchor(nail, [0, .5, 0]) },
     { id: 'core', name: 'قلب الحديد (المسمار)', info: 'يركّزُ خطوطَ المجالِ المغناطيسيِّ فيقوّي المغناطيسَ الكهربائي.', objs: nail.children.filter(o => o.isMesh), at: anchor(nail, [1.6, .4, 0]) },
-    { id: 'cell', name: 'البطارية', info: 'مصدرُ التيّار؛ زيادةُ البطاريّاتِ تزيدُ شدّةَ التيّارِ فتقوى المغناطيسيّة.', objs: [], at: anchor(cellsG, [0, .6, 0]) },
+    { id: 'cell', name: 'البطارية', info: 'مصدرُ التيّار؛ زيادةُ البطاريّاتِ تزيدُ شدّةَ التيّارِ فتقوى المغناطيسيّة.', objs: [], at: anchor(cellsG, [0, .6, 0]), hidden: () => mode !== 0 },
     { id: 'magnets', name: 'قطبا المغناطيس', info: 'في المحرّكِ يتجاذبُ الملفُّ ويتنافرُ معهما فيدور، وفي المولّدِ يولّدُ دورانُ الملفِّ بينَهما تيّارًا.', objs: [...MN.children, ...MS.children].filter(o => o.isMesh), at: anchor(mo, [0, 2.3, 0]) },
     { id: 'axle', name: 'محور الدوران', info: 'قضيبٌ حرُّ الدوران يتّصلُ عادةً بعجلةٍ أو تروس.', objs: [wheel], at: anchor(axle, [0, 0, 2.2]) }
   ];
+  const vis = o => { for (let x = o; x; x = x.parent) if (!x.visible) return false; return true; };
+  parts.forEach(p => { if (!p.hidden && p.objs.length) p.hidden = () => !p.objs.some(vis); });
   return {
     root, get parts() { parts[2].objs = cellsG.children.flatMap(c => c.children); return mode === 0 ? parts.slice(0, 3) : parts.slice(3); },
     update(dt) { t += dt; const n = Math.min(14, strength() * 3);
