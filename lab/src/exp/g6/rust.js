@@ -1,0 +1,28 @@
+// ===== ماذا يحدثُ لكتلةِ الموادِّ المتفاعلةِ عندما يصدأُ الفلزّ؟ — العلوم · الصف السادس · ف٢ · ص ١٠٣ =====
+import { startLab, THREE, V3, scene, carry, moveTo, tween, wait, camTo, sfx, addNote, blob, Beaker, makeMagnifier, lcdTex, RoundedBoxGeometry, lapse, R, AR } from '../../engine/ui.js';
+let wool, bag, scaleB, lcd, vin, water, mag; const fib = [];
+function mkWool() { const g = new THREE.Group(); const m = new THREE.MeshStandardMaterial({ color: 0xb0b6bc, metalness: 0.85, roughness: 0.35 }); for (let i = 0; i < 70; i++) { const c = new THREE.Mesh(new THREE.TorusGeometry(R(0.4, 1.3), 0.03, 4, 18, R(2, 6)), m); c.rotation.set(R(0, 6), R(0, 6), R(0, 6)); c.position.set(R(-1, 1), R(-0.5, 0.5), R(-1, 1)); g.add(c); } g.userData.m = m; return g; }
+startLab({
+  short: 'الصدأ والكتلة', title: 'ماذا يحدثُ لكتلةِ الموادِّ المتفاعلةِ عندما يصدأُ الفلزّ؟', page: 103, grade: 'السادس',
+  materials: ['صوفٌ فولاذيّ', 'خلٌّ مخفّف', 'ماء', 'كيسٌ بلاستيكيٌّ قابلٌ للغلق', 'ميزان', 'عدسةٌ مكبّرة', 'قفّازات'], safety: 'ألبسُ القفّازات؛ فالصوفُ الفولاذيُّ قد يجرحُ اليد.',
+  hyp: { lead: 'أتركُ صوفًا فولاذيًّا رطبًا في كيسٍ مغلقٍ حتى يصدأ.', q: 'أتوقّعُ أنّ كتلةَ الكيسِ المغلقِ ومحتوياتِه بعدَ الصدأ …', opts: [{ k: 'same', t: 'تبقى كما هي' }, { k: 'more', t: 'تزداد' }, { k: 'less', t: 'تقلّ' }], good: 'same' },
+  overview: [[0, 16, 30], [0, 4, 0]],
+  build() { wool = mkWool(); wool.position.set(-14, 1.2, 8); scene.add(wool); blob(wool, 2, 0.4);
+    vin = new Beaker({ r: 2.6, h: 6 }); vin.setMl(90); vin.waterMat.color = new THREE.Color(0xfff3d0); vin.group.position.set(-6, 0, -4); scene.add(vin.group); water = new Beaker({ r: 2.6, h: 6 }); water.setMl(90); water.group.position.set(2, 0, -4); scene.add(water.group);
+    scaleB = new THREE.Group(); const body = new THREE.Mesh(new RoundedBoxGeometry(10, 1.2, 8, 3, 0.3), new THREE.MeshPhysicalMaterial({ color: 0xeceff1, clearcoat: 0.6 })); body.position.y = 0.6; scaleB.add(body); lcd = lcdTex(['#c5e1a5', '#aed581'], '#1b2a1b'); lcd.write('0.0'); const sc = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.4), new THREE.MeshStandardMaterial({ map: lcd })); sc.position.set(0, 0.62, 4.01); scaleB.add(sc); scaleB.position.set(12, 0, 2); scene.add(scaleB); blob(scaleB, 6, 0.4, false);
+    bag = new THREE.Mesh(new THREE.BoxGeometry(7, 2.6, 6), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.9, roughness: 0.15, transparent: true, opacity: 0.3, depthWrite: false })); bag.position.set(-22, 1.3, -2); bag.renderOrder = 6; scene.add(bag);
+    mag = makeMagnifier().group; mag.position.set(-20, 0.6, 14); mag.scale.setScalar(0.7); scene.add(mag); },
+  steps: [
+    { title: 'ألاحظُ بالعدسة', hint: 'العدسة المكبّرة', target: () => mag, cam: [[-12, 10, 18], [-14, 2, 8]], tip: 'ألبسُ القفّازات.', text: 'ألبسُ القفّازات، وألاحظُ الصوفَ الفولاذيَّ بالعدسةِ المكبّرة.', async run() { await carry(mag, [-14, 5, 10], [-1, 0, 0], { h: 2, ms: 800 }); await camTo([-14, 7, 13], [-14, 1.5, 8], 800); await wait(700); await carry(mag, [-20, 0.6, 14], [0, 0, 0], { h: 2, ms: 600 }); addNote('قبلَ التجربة', 'أليافٌ رماديّةٌ لامعةٌ مرنة') ; } },
+    { title: 'أغمرُه في الخلِّ والماء', hint: 'الصوف الفولاذي', target: () => wool, cam: [[-4, 12, 22], [-4, 3, 0]], text: 'أغمرُه في الخلِّ المخفّفِ دقيقةً ثم أعصرُه، ثم أغمرُه في الماءِ وأعصرُه، وأضعُه رطبًا في الكيسِ وأغلقُه.',
+      async run() { for (const b of [vin, water]) { await carry(wool, [b.group.position.x, 2.5, -4], null, { h: 5, ms: 700 }); sfx('drip'); await wait(500); await moveTo(wool, [b.group.position.x, 9, -4], 500); await tween(400, (t) => wool.scale.setScalar(1 - 0.25 * Math.sin(t * Math.PI))); sfx('drip'); } await carry(bag, [12, 2.5, 2], null, { h: 4, ms: 700 }); await carry(wool, [12, 2.2, 2], null, { h: 5, ms: 700 }); sfx('foil'); } },
+    { title: 'أقيسُ الكتلة', hint: 'الميزان', target: () => scaleB, cam: [[12, 9, 16], [12, 2, 3]], text: 'أقيس: أقيسُ كتلةَ الكيسِ ومحتوياتِه وأسجّلُها.', async run() { await tween(700, (t) => lcd.write((24.6 * t).toFixed(1))); sfx('beep'); addNote('الكتلةُ في البداية', '٢٤٫٦ جم'); } },
+    { title: 'أتركُ الكيسَ مدّة', hint: 'الكيس', target: () => bag, cam: [[12, 9, 16], [12, 2, 3]], text: 'أتركُ الكيسَ مغلقًا مدّةً يحدّدُها المعلّم، ثم أقيسُ كتلتَه مرّةً أخرى.',
+      async run() { await lapse(7000, (t) => 'اليوم ' + AR(1 + Math.round(t * 4)), (t) => { wool.userData.m.color.lerpColors(new THREE.Color(0xb0b6bc), new THREE.Color(0x8a3b12), t); wool.userData.m.metalness = 0.85 * (1 - t); wool.userData.m.roughness = 0.35 + 0.6 * t; bag.scale.y = 1 - 0.08 * t; }); lcd.write('24.6'); sfx('beep'); addNote('بعدَ عدّةِ أيّام', 'صارَ الصوفُ بنّيًّا محمرًّا، والكتلة ٢٤٫٦ جم'); },
+      q: [{ p: 'هل تغيّرتْ كتلةُ الكيسِ ومحتوياتِه؟', o: ['لا؛ لأنّ الأكسجينَ الذي تفاعلَ مع الحديدِ كانَ داخلَ الكيسِ المغلق', 'نعم؛ زادتْ كثيرًا', 'نعم؛ قلّتْ'], a: 0, ex: 'لم يدخلْ أو يخرجْ شيءٌ من الكيس؛ فبقيتِ الكتلةُ محفوظة.' }] },
+    { title: 'ألاحظُ النواتج', hint: 'العدسة المكبّرة', target: () => mag, cam: [[12, 8, 12], [12, 2, 2]], text: 'ألاحظُ محتوياتِ الكيسِ بالعدسةِ المكبّرة. هل لها الخصائصُ نفسُها؟', async run() { await carry(mag, [12, 6, 4], [-1, 0, 0], { h: 2, ms: 800 }); await wait(700); },
+      q: [{ p: 'هل لمحتوياتِ الكيسِ الخصائصُ نفسُها؟', o: ['لا؛ تكوّنَ صدأٌ بنّيٌّ محمرٌّ هشٌّ غيرُ لامع؛ مادّةٌ جديدة', 'نعم؛ بقيَ الصوفُ لامعًا', 'اختفى الصوفُ تمامًا'], a: 0, ex: 'الصدأُ (أكسيدُ الحديد) ناتجٌ عن تغيّرٍ كيميائيّ.' }] }
+  ],
+  concl: '<p><b>أستنتج:</b> تفاعلَ الحديدُ في الصوفِ الفولاذيِّ مع الأكسجينِ والماءِ فتكوّنَ <b>الصدأ</b>، وهو مادّةٌ جديدةٌ بنّيّةٌ هشّة (تغيّرٌ كيميائيّ). ومع ذلك بقيتْ كتلةُ الكيسِ المغلقِ ثابتة؛ لأنّ الكتلةَ محفوظةٌ في التفاعلاتِ الكيميائيّة.</p>',
+  more: 'لماذا نطلي الأسوارَ الحديديّةَ بالدهان؟'
+});

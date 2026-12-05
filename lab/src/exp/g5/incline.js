@@ -1,0 +1,28 @@
+// ===== ما الذي يسهّلُ الشغل؟ — العلوم · الصف الخامس · ف٢ · ص ١٣٧ =====
+import { startLab, THREE, V3, scene, carry, moveTo, tween, wait, camTo, sfx, addNote, blob, makeCar, makeBooks, makeBoard, drawTable, canvasTex, RoundedBoxGeometry, steel, AR } from '../../engine/ui.js';
+let car, books, plank, spring, sTex, board; const H = 9.7, L = 30; const ang = Math.asin(H / L), run = Math.sqrt(L * L - H * H);
+const rows = [['الحالة', 'القوّة (نيوتن)', 'المسافة (سم)', 'الشغل'], ['رفعٌ رأسيّ', '…', '٢٠', '…'], ['سطحٌ مائل', '…', '٦٠', '…']];
+function mkSpring() { const g = new THREE.Group(); const body = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 7, 20), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.7, roughness: 0.1 })); g.add(body); sTex = canvasTex(64, 256, (c, w, h) => { c.fillStyle = '#fffde7'; c.fillRect(0, 0, w, h); c.fillStyle = '#333'; for (let i = 0; i <= 10; i++) { c.fillRect(30, 10 + i * 23, i % 5 ? 14 : 26, 3); c.font = '700 18px sans-serif'; if (i % 5 === 0) c.fillText(String(i), 4, 18 + i * 23); } });
+  const sc = new THREE.Mesh(new THREE.PlaneGeometry(1, 6.4), new THREE.MeshStandardMaterial({ map: sTex })); sc.position.z = 0.62; g.add(sc); const ptr = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.12, 0.1), new THREE.MeshBasicMaterial({ color: 0xd32f2f })); ptr.position.z = 0.7; g.add(ptr); const hook = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.08, 6, 16), steel); hook.position.y = -4; g.add(hook); g.userData = { ptr, read(n) { ptr.position.y = 2.9 - n * 0.58; } }; g.userData.read(0); return g; }
+startLab({
+  short: 'السطح المائل', title: 'ما الذي يسهّلُ الشغل؟', page: 137, grade: 'الخامس',
+  materials: ['سيّارةُ لعبة', 'ميزانٌ نابضيّ', 'كتب', 'لوحٌ خشبيّ', 'مسطرة'], safety: 'أثبّتُ اللوحَ جيّدًا على الكتبِ حتى لا ينزلق.',
+  hyp: { lead: 'أقارنُ رفعَ السيّارةِ رأسيًّا بسحبِها على سطحٍ مائل.', q: 'أتوقّعُ أنّ السطحَ المائلَ يجعلُني أحتاجُ إلى …', opts: [{ k: 'less', t: 'قوّةٍ أقلّ لكن لمسافةٍ أطول' }, { k: 'more', t: 'قوّةٍ أكبر' }, { k: 'same', t: 'القوّةِ نفسِها' }], good: 'less' },
+  overview: [[0, 18, 38], [0, 6, 0]],
+  build() { books = makeBooks(6, 8, 10); books.position.set(run / 2 + 4, 0, 0); scene.add(books); plank = new THREE.Mesh(new RoundedBoxGeometry(L, 0.5, 6, 2, 0.15), new THREE.MeshStandardMaterial({ color: 0xc8a06a, roughness: 0.7 })); plank.position.set(0, H / 2, 0); plank.rotation.z = ang; plank.castShadow = plank.receiveShadow = true; plank.visible = false; scene.add(plank);
+    car = makeCar(0x1e88e5); car.position.set(-20, 0, 8); scene.add(car); blob(car, 3.5, 0.45); spring = mkSpring(); spring.position.set(-24, 6, 14); scene.add(spring);
+    board = makeBoard(15, 6.5, (x, w, h) => drawTable(x, w, h, 'الشغل = القوّة × المسافة', rows, { font: 0.045 })); board.position.set(-22, 3.6, -8); board.rotation.y = 0.45; scene.add(board); },
+  steps: [
+    { title: 'أزنُ السيّارة', hint: 'الميزان النابضي', target: () => spring, cam: [[-18, 10, 22], [-20, 5, 8]], text: 'أعلّقُ السيّارةَ في الميزانِ النابضيِّ وأسجّلُ وزنَها.',
+      async run() { await carry(spring, [-20, 12, 8], null, { h: 2, ms: 700 }); await moveTo(car, [-20, 3.6, 8], 600, [0, 0, 0]); await tween(800, (t) => spring.userData.read(6 * t)); sfx('click'); rows[1][1] = '٦'; rows[1][3] = '١٢٠'; board.userData.redraw(); addNote('وزنُ السيّارة (رفعٌ رأسيّ)', '٦ نيوتن لمسافة ٢٠ سم: الشغل ١٢٠'); } },
+    { title: 'أبني السطحَ المائل', hint: 'اللوح', target: () => books, cam: [[0, 16, 32], [0, 5, 0]], text: 'أبني سطحًا مائلًا بالكتبِ واللوح، وأقيسُ طولَه.', async run() { plank.visible = true; sfx('tap'); await moveTo(car, [-20, 0, 8], 500); await moveTo(spring, [-24, 6, 14], 400); } },
+    { title: 'أسحبُ على السطحِ المائل', hint: 'السيّارة', target: () => car, cam: [[0, 14, 30], [0, 5, 0]], text: 'أسحبُ السيّارةَ إلى أعلى السطحِ المائلِ بالميزانِ النابضيِّ وأسجّلُ القراءة.',
+      async run() { const start = V3(-run / 2 + 2, 0.7, 0); await carry(car, start, [0, 0, ang], { h: 2, ms: 700 }); spring.rotation.z = -Math.PI / 2 + ang; await tween(400, () => { spring.position.copy(car.position).add(V3(Math.cos(ang) * 7, Math.sin(ang) * 7 + 1.5, 0)); }); await tween(500, (t) => spring.userData.read(2.2 * t));
+        sfx('sand', 2); await tween(2400, (t) => { const d = t * (L - 6); car.position.set(start.x + Math.cos(ang) * d, start.y + Math.sin(ang) * d, 0); car.userData.roll(0.08); spring.position.copy(car.position).add(V3(Math.cos(ang) * 7, Math.sin(ang) * 7 + 1.5, 0)); spring.userData.read(2.2 + Math.sin(t * 30) * 0.05); });
+        rows[2][1] = '٢٫٢'; rows[2][3] = '١٣٢'; board.userData.redraw(); addNote('السطحُ المائل', '٢٫٢ نيوتن لمسافة ٦٠ سم: الشغل ١٣٢'); } },
+    { title: 'أتحقّقُ وأحسب', hint: 'الجدول', target: () => board, cam: [[-12, 10, 22], [-18, 4, -4]], text: 'أكرّرُ القياساتِ لأتحقّق، ثم أحسبُ الشغلَ في الحالتين: الشغل = القوّة × المسافة.', async run() { await wait(300); },
+      q: [{ p: 'ماذا لاحظتُ عن القوّةِ والمسافةِ في الحالتين؟', o: ['على السطحِ المائلِ قوّةٌ أقلُّ لمسافةٍ أطول، والشغلُ متقارب', 'على السطحِ المائلِ قوّةٌ أكبرُ ومسافةٌ أقصر', 'لا فرق'], a: 0, ex: '٦ × ٢٠ = ١٢٠، و٢٫٢ × ٦٠ = ١٣٢؛ الشغلُ أكبرُ قليلًا بسببِ الاحتكاك.' }, { p: 'هل هناك قوى أخرى تؤثّرُ في السيّارةِ في أثناءِ سحبِها؟', o: ['نعم: الجاذبيّةُ والاحتكاك', 'لا توجدُ قوى أخرى', 'المغناطيسيّةُ فقط'], a: 0, ex: 'الجاذبيّةُ تسحبُها إلى أسفل، والاحتكاكُ يقاومُ حركتَها.' }] }
+  ],
+  concl: '<p><b>أستنتج:</b> السطحُ المائلُ آلةٌ بسيطةٌ تسهّلُ الشغل: يقلّلُ القوّةَ اللازمةَ لرفعِ الجسم، لكنّه يزيدُ المسافة. والشغلُ في الحالتينِ متقارب (أكبرُ قليلًا على السطحِ المائلِ بسببِ الاحتكاك).</p>',
+  more: 'أجعلُ السطحَ أطولَ (أقلَّ ميلًا). كيف تتغيّرُ القوّة؟'
+});

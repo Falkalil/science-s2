@@ -1,0 +1,29 @@
+// ===== هل تتغيّرُ كتلةُ المادّةِ في التغيّراتِ الكيميائيّة؟ — العلوم · الصف الخامس · ف٢ · ص ١٠٩ =====
+import { startLab, THREE, V3, scene, carry, moveTo, tween, wait, camTo, sfx, addNote, blob, Beaker, makeCup, lcdTex, RoundedBoxGeometry, makeFX, R } from '../../engine/ui.js';
+let bag, cup, liq, scaleB, lcd, A, B, fizz, ppt;
+startLab({
+  short: 'حفظ الكتلة', title: 'هل تتغيّرُ كتلةُ المادّةِ في التغيّراتِ الكيميائيّة؟', page: 109, grade: 'الخامس',
+  materials: ['نظّاراتٌ واقية', 'كيسٌ بلاستيكيٌّ قابلٌ للغلق', 'كأسٌ ورقيّة', 'محلولُ بيكربونات الصوديوم', 'محلولُ كبريتات الماغنسيوم', 'ميزان'], safety: 'أرتدي النظّارةَ الواقية، ولا أفتحُ الكيسَ في أثناءِ التفاعل.',
+  hyp: { lead: 'أخلطُ محلولينِ داخلَ كيسٍ مغلقٍ على الميزان.', q: 'أتوقّعُ أنّ الكتلةَ بعدَ التفاعل …', opts: [{ k: 'same', t: 'تبقى كما هي' }, { k: 'more', t: 'تزداد' }, { k: 'less', t: 'تقلّ' }], good: 'same' },
+  overview: [[0, 16, 30], [0, 4, 0]],
+  build() { scaleB = new THREE.Group(); const body = new THREE.Mesh(new RoundedBoxGeometry(12, 1.2, 9, 3, 0.3), new THREE.MeshPhysicalMaterial({ color: 0xeceff1, clearcoat: 0.6 })); body.position.y = 0.6; scaleB.add(body); lcd = lcdTex(['#c5e1a5', '#aed581'], '#1b2a1b'); lcd.write('0.0'); const sc = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.4), new THREE.MeshStandardMaterial({ map: lcd })); sc.position.set(0, 0.62, 4.51); scaleB.add(sc); scene.add(scaleB); blob(scaleB, 7, 0.4, false);
+    bag = new THREE.Mesh(new THREE.BoxGeometry(10, 0.6, 8, 8, 1, 8), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.9, roughness: 0.15, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })); bag.position.set(-16, 0.3, 10); bag.renderOrder = 6; scene.add(bag);
+    liq = new THREE.Mesh(new THREE.BoxGeometry(8, 0.5, 6), new THREE.MeshPhysicalMaterial({ color: 0xe1f5fe, transmission: 0.6, transparent: true, opacity: 0.7 })); liq.visible = false; scene.add(liq);
+    cup = makeCup(1.6, 3.6); cup.position.set(16, 0, 10); scene.add(cup);
+    A = new Beaker({ r: 2.2, h: 6 }); A.setMl(40); A.group.position.set(-12, 0, -6); scene.add(A.group); B = new Beaker({ r: 2.2, h: 6 }); B.setMl(40); B.group.position.set(12, 0, -6); scene.add(B.group);
+    fizz = makeFX(new THREE.SphereGeometry(0.1, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffffff }), 150); },
+  steps: [
+    { title: 'أجهّزُ الكيس', hint: 'المحلول الأوّل', target: () => A.group, cam: [[0, 16, 28], [0, 3, 0]], tip: 'أرتدي النظّارةَ الواقية.', text: 'أسكبُ ٤٠ مل من المحلولِ الأوّلِ في الكيس، و٤٠ مل من المحلولِ الثاني في الكأسِ الورقيّة، وأضعُ الكأسَ في الكيسِ قائمةً دونَ خلط.',
+      async run() { await carry(bag, [0, 1.5, 0], null, { h: 3, ms: 700 }); await carry(A.group, [-3, 6, 0], null, { h: 2, ms: 600 }); await moveTo(A.group, A.group.position.clone(), 250, [0, 0, -1.4]); sfx('pour', 0.8); liq.visible = true; liq.position.set(0, 1.4, 0); liq.scale.y = 0.01; await tween(700, (t) => { A.setMl(40 * (1 - t)); liq.scale.y = Math.max(0.01, t); }); await carry(A.group, [-12, 0, -6], [0, 0, 0], { h: 2, ms: 500 });
+        await carry(cup, [2.5, 1.5, 0], null, { h: 3, ms: 600 }); await carry(B.group, [6, 7, 0], null, { h: 2, ms: 600 }); await moveTo(B.group, B.group.position.clone(), 250, [0, 0, 1.4]); sfx('pour', 0.6); await tween(600, (t) => B.setMl(40 * (1 - t))); await carry(B.group, [12, 0, -6], [0, 0, 0], { h: 2, ms: 500 }); } },
+    { title: 'أقيسُ الكتلة', hint: 'الميزان', target: () => scaleB, cam: [[0, 9, 18], [0, 1.5, 3]], text: 'أقيس: أضعُ الكيسَ بما فيه على الميزانِ وأسجّلُ الكتلة.', async run() { await tween(700, (t) => lcd.write((112.6 * t).toFixed(1))); sfx('beep'); addNote('الكتلةُ قبلَ التفاعل', '١١٢٫٦ جم'); } },
+    { title: 'أخلطُ دونَ فتحِ الكيس', hint: 'الكأس', target: () => cup, cam: [[0, 12, 18], [0, 2, 0]], text: 'ألاحظ: دونَ فتحِ الكيسِ أفرغُ الكأسَ ليحدثَ التفاعلُ بينَ المحلولين.',
+      async run() { await moveTo(cup, [2.5, 1.5, 0], 500, [0, 0, 1.4]); sfx('pour', 1.5); ppt = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.2, 5.6), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0 })); ppt.position.set(0, 1.25, 0); scene.add(ppt);
+        await tween(2500, (t) => { liq.material.color.lerpColors(new THREE.Color(0xe1f5fe), new THREE.Color(0xf5f5f5), t); liq.material.transmission = 0.6 * (1 - t); ppt.material.opacity = 0.9 * t; bag.scale.y = 1 + 3 * t; if (Math.random() < 0.5) fizz.emit(V3(R(-3, 3), 1.6, R(-2.5, 2.5)), V3(0, R(0.5, 1.5), 0), 1, 0.6); }); addNote('عندَ الخلط', 'تعكّرَ المحلولُ وتكوّنَ راسبٌ أبيضُ وفقاعات، وانتفخَ الكيسُ قليلًا'); },
+      q: [{ p: 'ما الدليلُ على حدوثِ تغيّرٍ كيميائيّ؟', o: ['تكوّنُ راسبٍ أبيضَ وفقاعاتِ غاز', 'تغيّرُ شكلِ الكيسِ فقط', 'لا دليل'], a: 0, ex: 'تكوّنُ موادَّ جديدةٍ (راسبٍ وغاز) دليلٌ على تفاعلٍ كيميائيّ.' }] },
+    { title: 'أقيسُ بعدَ التفاعل', hint: 'الميزان', target: () => scaleB, cam: [[0, 9, 18], [0, 1.5, 3]], text: 'أسجّلُ كتلةَ الكيسِ ومحتوياتِه بعدَ التفاعل.', async run() { await tween(900, (t) => lcd.write((112.6 + Math.sin(t * 9) * 0.3 * (1 - t)).toFixed(1))); lcd.write('112.6'); sfx('beep'); addNote('الكتلةُ بعدَ التفاعل', '١١٢٫٦ جم'); },
+      q: [{ p: 'كيف تغيّرتِ الكتلةُ خلالَ التفاعل؟', o: ['لم تتغيّر؛ الكتلةُ قبلَ التفاعلِ تساوي الكتلةَ بعدَه', 'زادتْ بسببِ الراسب', 'قلّتْ بسببِ الغاز'], a: 0, ex: 'الكيسُ مغلق، فلم تدخلْ مادّةٌ ولم تخرج؛ فبقيتِ الكتلةُ ثابتة.' }, { p: 'ما المتغيّرُ المستقلُّ والتابعُ في التجربة؟', o: ['المستقلّ: حدوثُ التفاعل، والتابع: الكتلة', 'المستقلّ: الكتلة، والتابع: لونُ الكيس', 'لا يوجد'], a: 0, ex: 'غيّرنا حدوثَ التفاعلِ وقسنا أثرَه في الكتلة.' }] }
+  ],
+  concl: '<p><b>أستنتج:</b> حدثَ تغيّرٌ كيميائيٌّ تكوّنَ فيه راسبٌ وغاز، ومع ذلك بقيتْ كتلةُ الكيسِ المغلقِ ١١٢٫٦ جم قبلَ التفاعلِ وبعدَه. في التغيّراتِ الكيميائيّةِ <b>لا تُفنى المادّةُ ولا تُستحدث</b>؛ فالكتلةُ محفوظة.</p>',
+  more: 'لو كانَ الكيسُ مفتوحًا، هل تبقى القراءةُ نفسُها؟ لماذا؟'
+});
