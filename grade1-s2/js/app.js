@@ -1,6 +1,6 @@
-import * as THREE from 'three';
+import * as THREE from './three.module.min.js';
 import { realRenderer, realScene } from './kit.js';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { OrbitControls } from './addons/controls/OrbitControls.js';
 import { BOOK, TOC, MODELS, toPdf, toPrinted } from './data.js';
 import * as S2 from './m5.js';
 import { L2_A } from './lessons2a.js';
