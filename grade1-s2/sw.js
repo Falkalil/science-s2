@@ -1,5 +1,5 @@
 // يعمل الكتاب دون إنترنت: كلُّ ملفٍّ يُحفظ في الذاكرة المؤقتة ويُقدَّم منها (الصف الأول – الجزء الثاني)
-const CACHE = 'sci1s2-v2';
+const CACHE = 'sci1s2-v3';
 const KEEP = [CACHE, 'sci1s2-off'];
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./fonts/tajawal.css", "./js/app.js", "./js/assist.js", "./js/assistant.js", "./js/data.js", "./js/kit.js", "./js/lesson.js", "./js/lessons2a.js", "./js/lessons2b.js", "./js/lessons2c.js", "./js/m5.js", "./js/models6a.js", "./js/offline.js", "./js/practice.js", "./js/three.module.min.js", "./js/vlab.js", "./js/vlab2.js", "./js/addons/controls/OrbitControls.js", "./precache.json", "./audio/manifest.json"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(CORE.map(u => c.add(u)))).then(() => self.skipWaiting())); });

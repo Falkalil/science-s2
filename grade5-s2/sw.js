@@ -1,5 +1,5 @@
 // يعمل الكتاب دون إنترنت: كلُّ ملفٍّ يُحفظ في الذاكرة المؤقتة ويُقدَّم منها
-const CACHE = 'sci5s2-v3';
+const CACHE = 'sci5s2-v4';
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./fonts/tajawal.css", "./js/app.js", "./js/assist.js", "./js/assistant.js", "./js/data.js", "./js/kit.js", "./js/lesson.js", "./js/lessonsS2a.js", "./js/lessonsS2b.js", "./js/lessonsS2c.js", "./js/m2.js", "./js/m3s2a.js", "./js/m3s2b.js", "./js/m4a.js", "./js/m5.js", "./js/m5s2.js", "./js/models6a.js", "./js/ms2.js", "./js/offline.js", "./js/practice.js", "./js/three.module.min.js", "./js/txt.js", "./js/vlab.js", "./js/wheel.js", "./js/addons/controls/OrbitControls.js", "./precache.json"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(CORE.map(u => c.add(u)))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('sci5s2-') && k !== CACHE && k !== 'sci5s2-files').map(k => caches.delete(k)))).then(() => self.clients.claim())); });
